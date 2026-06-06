@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Portfolio - Phạm Tiến Lực</title>
+  <style>
+    :root {
+      --ink: #0f2f25;
+      --muted: #597267;
+      --paper: #effdf5;
+      --panel: rgba(255,255,255,.88);
+      --line: #a7e9c2;
+      --mint: #6ee7b7;
+      --green: #10b981;
+      --deep: #065f46;
+      --lime: #bef264;
+      --soft: #dcfce7;
+      --shadow: 0 24px 70px rgba(6,95,70,.18);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      line-height: 1.5;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(110,231,183,.28), transparent 28%),
+        radial-gradient(circle at 90% 18%, rgba(190,242,100,.18), transparent 30%),
+        linear-gradient(135deg, #ecfdf5, #d9fbe8 50%, #f0fdf4);
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      max-width: 1280px;
+      margin: 0 auto 10px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border: 1px solid rgba(110,231,183,.55);
+      border-radius: 0 0 22px 22px;
+      background: rgba(240,253,244,.88);
+      box-shadow: 0 16px 42px rgba(6,95,70,.12);
+      backdrop-filter: blur(14px);
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .nav button, .control button, .page-button {
+      border: 1px solid #86efac;
+      border-radius: 999px;
+      padding: 9px 14px;
+      color: var(--deep);
+      background: rgba(255,255,255,.86);
+      font-size: 14px;
+      font-weight: 850;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+    }
+
+    .nav button:hover, .nav button.active, .control button:hover, .control button.active, .page-button:hover {
+      color: white;
+      background: linear-gradient(180deg, var(--mint), var(--green));
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(16,185,129,.24);
+    }
+
+    .control {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 60;
+      width: 270px;
+      padding: 16px;
+      border: 1px solid rgba(110,231,183,.70);
+      border-radius: 18px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 20px 46px rgba(6,95,70,.16);
+      backdrop-filter: blur(14px);
+    }
+
+    .control strong {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--deep);
+    }
+
+    .control-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress {
+      height: 8px;
+      margin-top: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #d9f99d;
+    }
+
+    .progress span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--lime), var(--green), var(--deep));
+      transition: width .35s ease;
+    }
+
+    .page {
+      position: relative;
+      width: 1280px;
+      min-height: 720px;
+      margin: 28px auto;
+      padding: 46px 58px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.72);
+      border-radius: 22px;
+      background:
+        linear-gradient(rgba(6,95,70,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(6,95,70,.055) 1px, transparent 1px),
+        radial-gradient(circle at 16% 20%, rgba(110,231,183,.18), transparent 30%),
+        radial-gradient(circle at 86% 82%, rgba(190,242,100,.16), transparent 34%),
+        linear-gradient(135deg, rgba(255,255,255,.65), rgba(220,252,231,.72)),
+        var(--paper);
+      background-size: 34px 34px, 34px 34px, auto, auto, auto, auto;
+      box-shadow: var(--shadow);
+      page-break-after: always;
+    }
+
+    .page::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 12px;
+      height: 100%;
+      background: linear-gradient(var(--lime), var(--green), var(--deep));
+    }
+
+    .cover {
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(110,231,183,.28), transparent 24%),
+        radial-gradient(circle at 18% 80%, rgba(16,185,129,.24), transparent 34%),
+        radial-gradient(circle at 90% 12%, rgba(190,242,100,.22), transparent 28%),
+        linear-gradient(135deg, #052e24, #064e3b 48%, #022c22);
+      color: white;
+    }
+
+    .cover h1 {
+      position: relative;
+      z-index: 5;
+      margin: 0;
+      font-size: 92px;
+      line-height: 1;
+      text-align: center;
+      text-shadow: 0 20px 60px rgba(0,0,0,.32), 0 0 30px rgba(110,231,183,.55);
+    }
+
+    .cover h1::after {
+      content: "";
+      position: absolute;
+      left: 5%;
+      bottom: -18px;
+      width: 90%;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--lime), var(--mint), transparent);
+      animation: scanLine 2.6s ease-in-out infinite;
+    }
+
+    .scan-grid {
+      position: absolute;
+      inset: 0;
+      opacity: .7;
+      background-image:
+        linear-gradient(rgba(110,231,183,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110,231,183,.12) 1px, transparent 1px);
+      background-size: 44px 44px;
+      animation: gridMove 12s linear infinite;
+      mask-image: radial-gradient(circle at center, black, transparent 78%);
+    }
+
+    .ecg {
+      position: absolute;
+      left: 110px;
+      bottom: 132px;
+      width: 360px;
+      height: 96px;
+      opacity: .92;
+      animation: floatTech 3.8s ease-in-out infinite;
+    }
+
+    .ecg svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 14px rgba(190,242,100,.62));
+    }
+
+    .scan-card {
+      position: absolute;
+      right: 130px;
+      top: 105px;
+      width: 220px;
+      height: 260px;
+      border: 1px solid rgba(190,242,100,.48);
+      border-radius: 24px;
+      background: rgba(255,255,255,.10);
+      box-shadow: 0 24px 50px rgba(0,0,0,.18), inset 0 0 28px rgba(110,231,183,.14);
+      backdrop-filter: blur(6px);
+      animation: floatTech 4s ease-in-out infinite;
+    }
+
+    .scan-card::before {
+      content: "";
+      position: absolute;
+      inset: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(190,242,100,.55);
+      background:
+        radial-gradient(circle, rgba(190,242,100,.30), transparent 22%),
+        repeating-radial-gradient(circle, transparent 0 18px, rgba(110,231,183,.18) 19px 20px);
+    }
+
+    .scan-card::after {
+      content: "";
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 38%;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--lime), transparent);
+      animation: scanDown 2.2s ease-in-out infinite;
+    }
+
+    .med-chip {
+      position: absolute;
+      left: 155px;
+      top: 110px;
+      width: 138px;
+      height: 138px;
+      display: grid;
+      place-items: center;
+      border-radius: 28px;
+      color: #ecfdf5;
+      font-size: 26px;
+      font-weight: 950;
+      background: linear-gradient(135deg, #047857, #22c55e);
+      box-shadow: 0 24px 52px rgba(0,0,0,.20);
+      animation: floatTech 3.5s ease-in-out infinite;
+    }
+
+    .med-chip::before {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      border: 2px dashed rgba(190,242,100,.42);
+      border-radius: 34px;
+      animation: spin 14s linear infinite;
+    }
+
+    .orbit-dot {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 18px rgba(190,242,100,.9);
+      animation: dotDrift 5s ease-in-out infinite;
+    }
+
+    .o1 { left: 410px; top: 178px; }
+    .o2 { right: 410px; top: 430px; animation-delay: -1.2s; }
+    .o3 { left: 560px; bottom: 120px; animation-delay: -2.2s; }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: .72fr 1.28fr;
+      gap: 34px;
+      align-items: start;
+    }
+
+    .side-note {
+      padding: 22px 24px;
+      border-left: 6px solid var(--green);
+      border-radius: 20px;
+      background: var(--soft);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), 0 18px 42px rgba(16,185,129,.13);
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      color: var(--green);
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 34px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--green);
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 38px;
+      line-height: 1.15;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      color: var(--deep);
+      font-size: 22px;
+    }
+
+    p, li {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .content {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card, .summary-item, .placeholder, .insight, .step, .skill, .pdf-slot, .med-visual {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 12px 28px rgba(6,95,70,.08);
+      backdrop-filter: blur(10px);
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+
+    .card:hover, .summary-item:hover, .placeholder:hover, .insight:hover, .step:hover, .skill:hover, .pdf-slot:hover, .med-visual:hover {
+      transform: translateY(-3px);
+      border-color: var(--mint);
+      box-shadow: 0 18px 38px rgba(6,95,70,.13);
+    }
+
+    .card, .insight { padding: 18px 20px; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .summary-item {
+      padding: 14px 16px;
+      background: linear-gradient(180deg, #ffffff, #ecfdf5);
+    }
+
+    .summary-item strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--deep);
+      font-size: 15px;
+    }
+
+    .summary-item span {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      counter-reset: step;
+    }
+
+    .step {
+      min-height: 108px;
+      padding: 15px 12px;
+      background: white;
+    }
+
+    .step::before {
+      counter-increment: step;
+      content: counter(step);
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      margin-bottom: 8px;
+      border-radius: 50%;
+      color: white;
+      background: linear-gradient(180deg, var(--mint), var(--green));
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .step strong {
+      display: block;
+      color: var(--deep);
+      font-size: 15px;
+    }
+
+    .step span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .tag {
+      padding: 8px 13px;
+      border: 1px solid #86efac;
+      border-radius: 999px;
+      color: var(--deep);
+      background: linear-gradient(180deg, white, #ecfdf5);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .med-visual {
+      min-height: 230px;
+      margin: 18px 0 4px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(rgba(6,95,70,.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(6,95,70,.09) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, rgba(16,185,129,.20), transparent 36%),
+        linear-gradient(135deg, #ffffff, #dcfce7);
+      background-size: 24px 24px, 24px 24px, auto, auto;
+    }
+
+    .med-visual svg {
+      width: 88%;
+      height: 180px;
+      filter: drop-shadow(0 10px 18px rgba(6,95,70,.15));
+    }
+
+    .skill {
+      padding: 14px;
+      color: var(--deep);
+      font-weight: 900;
+      text-align: center;
+      background: rgba(255,255,255,.74);
+    }
+
+    .placeholder {
+      min-height: 160px;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      color: var(--muted);
+      font-weight: 900;
+      text-align: center;
+      background: white;
+    }
+
+    .pdf-slot {
+      display: grid;
+      place-items: center;
+      min-height: 160px;
+      padding: 18px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--deep);
+      font-weight: 900;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.94), rgba(220,252,231,.88)),
+        linear-gradient(45deg, rgba(16,185,129,.10) 25%, transparent 25%);
+    }
+
+    .pdf-slot span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .insight {
+      position: relative;
+      padding-left: 24px;
+      background: linear-gradient(135deg, rgba(16,185,129,.13), rgba(255,255,255,.92));
+      overflow: hidden;
+    }
+
+    .insight::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 7px;
+      height: 100%;
+      background: linear-gradient(var(--mint), var(--deep));
+    }
+
+    .page-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .page-button.done {
+      color: white;
+      border-color: transparent;
+      background: linear-gradient(180deg, var(--green), var(--deep));
+      animation: softPulse 1.2s ease;
+    }
+
+    .footer {
+      position: absolute;
+      left: 58px;
+      right: 58px;
+      bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px) scale(.985);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .focus-mode .page:not(.current) {
+      opacity: .24;
+      filter: saturate(.55);
+    }
+
+    @keyframes gridMove { from { background-position: 0 0, 0 0; } to { background-position: 44px 44px, 44px 44px; } }
+    @keyframes scanLine { 0%, 100% { transform: scaleX(.35); opacity: .55; } 50% { transform: scaleX(1); opacity: 1; } }
+    @keyframes scanDown { 0%, 100% { transform: translateY(-62px); } 50% { transform: translateY(72px); } }
+    @keyframes floatTech { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+    @keyframes dotDrift { 0%, 100% { transform: translate(0, 0) scale(1); opacity: .7; } 50% { transform: translate(18px, -18px) scale(1.25); opacity: 1; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes softPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,.35); } 50% { box-shadow: 0 0 0 9px rgba(16,185,129,0); } }
+
+    @media print {
+      body { background: white; }
+      .nav, .control, .page-actions { display: none !important; }
+      .page { width: 100vw; min-height: 100vh; margin: 0; border-radius: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Điều hướng portfolio">
+    <button class="active" data-target="0">Bìa</button>
+    <button data-target="1">Giới thiệu</button>
+    <button data-target="2">Bài 1</button>
+    <button data-target="3">Bài 2</button>
+    <button data-target="4">Bài 3</button>
+    <button data-target="5">Bài 4</button>
+    <button data-target="6">Bài 5</button>
+    <button data-target="7">Bài 6</button>
+    <button data-target="8">Bài 7</button>
+    <button data-target="9">Tổng kết</button>
+  </nav>
+
+  <aside class="control">
+    <strong>Tùy chọn hiển thị</strong>
+    <div class="control-row">
+      <button class="active" data-view="full">Đầy đủ</button>
+      <button data-view="focus">Tập trung</button>
+      <button data-view="print">In/PDF</button>
+    </div>
+    <div class="progress"><span id="progress"></span></div>
+  </aside>
+
+  <section class="page cover">
+    <div class="scan-grid"></div>
+    <div class="med-chip">MED<br>AI</div>
+    <div class="scan-card"></div>
+    <div class="ecg">
+      <svg viewBox="0 0 360 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 52 H58 L74 52 L88 20 L112 78 L132 52 H188 L206 52 L218 34 L230 64 L246 52 H360" stroke="#bef264" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="orbit-dot o1"></span><span class="orbit-dot o2"></span><span class="orbit-dot o3"></span>
+    <h1>Digital Portfolio</h1>
+    <div class="footer"><span>Phạm Tiến Lực</span><span>01</span></div>
+  </section>
+
+  <section class="page">
+    <div class="section-grid">
+      <aside class="side-note">
+        <div class="kicker">Giới thiệu</div>
+        <h2>Phạm Tiến Lực</h2>
+        <p><strong>Mã sinh viên:</strong> 25100692</p>
+        <p><strong>Ngành:</strong> Kỹ thuật hình ảnh y học</p>
+        <p><strong>Gmail:</strong> phamluc131207@gmail.com</p>
+        <p><strong>Định hướng:</strong> Ứng dụng công nghệ số và AI trong xử lý ảnh y khoa, quản lý dữ liệu chẩn đoán và hỗ trợ quy trình lâm sàng an toàn.</p>
+        <div class="med-visual">
+          <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+            <rect x="42" y="34" width="336" height="152" rx="22" fill="#ffffff" stroke="#10b981" stroke-width="4"/>
+            <circle cx="155" cy="110" r="48" fill="#dcfce7" stroke="#065f46" stroke-width="4"/>
+            <path d="M112 110 C130 70 180 70 198 110 C178 150 132 150 112 110Z" fill="#bbf7d0"/>
+            <path d="M232 72 H330 M232 104 H346 M232 136 H318" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+            <path d="M72 186 H348" stroke="#86efac" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="tag-row">
+          <span class="tag">Ảnh y khoa</span>
+          <span class="tag">AI y tế</span>
+          <span class="tag">Dữ liệu chẩn đoán</span>
+        </div>
+      </aside>
+      <main class="content">
+        <div class="summary">
+          <div class="summary-item"><strong>Chân dung</strong><span>Sinh viên Kỹ thuật hình ảnh y học quan tâm đến công nghệ số và AI.</span></div>
+          <div class="summary-item"><strong>Giá trị</strong><span>Cẩn thận, chính xác, biết kiểm chứng và tôn trọng dữ liệu nhạy cảm.</span></div>
+          <div class="summary-item"><strong>Mục tiêu</strong><span>Xây dựng hồ sơ học tập số có minh chứng và phản tư rõ ràng.</span></div>
+        </div>
+        <div class="card">
+          <h3>1. Lời chào & Giới thiệu bản thân</h3>
+          <p>Xin chào, tôi là <strong>Phạm Tiến Lực</strong>, sinh viên ngành <strong>Kỹ thuật hình ảnh y học</strong>. Tôi xây dựng Digital Portfolio này để ghi lại quá trình học tập trong môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo.</p>
+          <p>Tôi quan tâm đến hình ảnh y khoa, công nghệ hỗ trợ chẩn đoán và cách AI có thể giúp con người xử lý thông tin trực quan một cách nhanh hơn, chính xác hơn nhưng vẫn cần kiểm chứng cẩn thận.</p>
+        </div>
+        <div class="card">
+          <h3>2. Định hướng phát triển & Mục tiêu học tập</h3>
+          <p>Tôi muốn phát triển năng lực số để biết tổ chức dữ liệu học tập, tìm kiếm tài liệu đáng tin cậy, sử dụng AI hỗ trợ phân tích và trình bày kết quả rõ ràng. Trong lĩnh vực hình ảnh y học, kỹ năng số gắn trực tiếp với độ chính xác, bảo mật và trách nhiệm nghề nghiệp.</p>
+        </div>
+        <div class="insight">
+          <h3>Điểm nhấn cá nhân</h3>
+          <p>Tôi muốn hình ảnh cá nhân của mình gắn với sự chỉn chu trong dữ liệu, tinh thần học hỏi công nghệ mới và thái độ sử dụng AI có trách nhiệm trong môi trường y tế.</p>
+        </div>
+      </main>
+    </div>
+    <div class="footer"><span>Trang Giới thiệu</span><span>02</span></div>
+  </section>
+
+  <section class="page">
+    <div class="section-grid">
+      <aside class="side-note">
+        <div class="kicker">Bài 1</div>
+        <h2>Tổ chức tư liệu số và trình bày dòng thời gian</h2>
+        <p>Bài làm hệ thống hóa nội dung phim tài liệu về Nguyễn Ái Quốc ở Hồng Kông thành các mốc thời gian rõ ràng.</p>
+        <a class="pdf-slot" href="luc-bai-1.docx" target="_blank">Minh chứng DOCX - Bài 1<span>Mở luc-bai-1.docx</span></a>
+      </aside>
+      <main class="content">
+        <div class="summary">
+          <div class="summary-item"><strong>Mục tiêu</strong><span>Chuyển thông tin lịch sử từ tư liệu xem/nghe thành dữ liệu có cấu trúc.</span></div>
+          <div class="summary-item"><strong>Thực hành</strong><span>Tách sự kiện theo mốc năm, nhân vật, địa điểm và diễn biến pháp lý.</span></div>
+          <div class="summary-item"><strong>Kết quả</strong><span>Tạo được bản ghi học tập ngắn gọn, dễ đọc, dễ truy xuất lại.</span></div>
+        </div>
+        <div class="timeline">
+          <div class="step"><strong>Xác định chủ đề</strong><span>Ghi nhận nội dung chính: Nguyễn Ái Quốc trong giai đoạn ở Hồng Kông.</span></div>
+          <div class="step"><strong>Tách mốc thời gian</strong><span>Sắp xếp các sự kiện từ cuối năm 1929 đến đầu năm 1933.</span></div>
+          <div class="step"><strong>Lọc thông tin trọng tâm</strong><span>Giữ lại các chi tiết về vụ bắt giữ, đấu tranh pháp lý và kế hoạch thoát hiểm.</span></div>
+          <div class="step"><strong>Trình bày theo chuỗi</strong><span>Dùng cấu trúc mũi tên để làm rõ nguyên nhân, diễn biến và kết quả.</span></div>
+          <div class="step"><strong>Lưu minh chứng</strong><span>Đặt file bài làm thành tài liệu Word có tên ổn định để đưa vào portfolio.</span></div>
+        </div>
+        <div class="card"><h3>Phân tích chuyên sâu</h3><p>Bài 1 cho thấy năng lực số không chỉ là thao tác với máy tính, mà còn là cách biến thông tin rời rạc thành dữ liệu có thể quản lý. Khi một sự kiện lịch sử được đưa về dạng timeline, người học dễ kiểm tra logic thời gian, nhận ra quan hệ nguyên nhân - kết quả và tránh bỏ sót chi tiết quan trọng.</p></div>
+        <div class="insight"><h3>Liên hệ ngành học</h3><p>Với ngành Kỹ thuật hình ảnh y học, tư duy tổ chức dữ liệu theo mốc, nhãn và bối cảnh rất cần thiết. Một ca chụp, một báo cáo hoặc một chuỗi ảnh y khoa đều cần được lưu trữ có trật tự để phục vụ truy xuất, đối chiếu và ra quyết định chuyên môn.</p></div>
+      </main>
+    </div>
+    <div class="footer"><span>Trang Dự án</span><span>03</span></div>
+  </section>
+
+  <section class="page">
+    <div class="section-grid">
+      <aside class="side-note">
+        <div class="kicker">Bài 2</div>
+        <h2>Tìm kiếm học thuật về tia X trong chẩn đoán bệnh</h2>
+        <p>Bài làm nghiên cứu vai trò của tia X trong X-quang, lợi ích chẩn đoán và các nguyên tắc an toàn bức xạ.</p>
+        <div class="tag-row"><span class="tag">site:</span><span class="tag">filetype:</span><span class="tag">intitle:</span><span class="tag">"quotes"</span></div>
+        <a class="pdf-slot" href="luc-bai-2.docx" target="_blank">Minh chứng DOCX - Bài 2<span>Mở luc-bai-2.docx</span></a>
+      </aside>
+      <main class="content">
+        <div class="summary">
+          <div class="summary-item"><strong>Phạm vi</strong><span>Nguyên lý tia X, ứng dụng X-quang, tác hại bức xạ và nguyên tắc ALARA.</span></div>
+          <div class="summary-item"><strong>Nguồn tìm kiếm</strong><span>Sách chuyên ngành, WHO, IAEA, ICRP và bài báo khoa học quốc tế.</span></div>
+          <div class="summary-item"><strong>Tiêu chí</strong><span>Tác giả, cơ quan phát hành, phương pháp nghiên cứu, trích dẫn và tính cập nhật.</span></div>
+        </div>
+        <div class="card"><h3>Quy trình thực hiện</h3><p>Tôi bắt đầu bằng việc xác định chủ đề “vai trò của tia X trong chẩn đoán bệnh và an toàn bức xạ”, sau đó chia nhỏ thành các nhóm từ khóa: nguyên lý tạo tia X, ứng dụng trong xương khớp, hô hấp, nha khoa, chụp nhũ ảnh và nguy cơ bức xạ. Các nguồn được chọn không chỉ dựa vào nội dung phù hợp mà còn dựa vào uy tín học thuật.</p></div>
+        <div class="three-col">
+          <div class="card"><h3>Authority</h3><p>Ưu tiên tài liệu của WHO, IAEA, ICRP và sách vật lý y khoa có tác giả/chuyên gia rõ ràng.</p></div>
+          <div class="card"><h3>Accuracy</h3><p>Đối chiếu thông tin về liều chiếu xạ, nguyên lý hấp thụ tia X và biện pháp bảo vệ bức xạ.</p></div>
+          <div class="card"><h3>Relevance</h3><p>Nguồn phải liên quan trực tiếp đến chẩn đoán hình ảnh, X-quang và an toàn cho bệnh nhân.</p></div>
+        </div>
+        <div class="insight"><h3>Bài học học thuật</h3><p>Giữa “biển” thông tin y tế trên Internet, việc tìm kiếm nâng cao giúp giảm nhiễu, còn đánh giá nguồn giúp tránh tiếp nhận sai kiến thức. Với lĩnh vực liên quan đến sức khỏe, một thông tin thiếu kiểm chứng có thể ảnh hưởng đến nhận thức của người bệnh, vì vậy tư duy phản biện là phần bắt buộc của năng lực số.</p></div>
+      </main>
+    </div>
+    <div class="footer"><span>Trang Dự án</span><span>04</span></div>
+  </section>
+
+  <section class="page">
+    <div class="section-grid">
+      <aside class="side-note">
+        <div class="kicker">Bài 3</div>
+        <h2>Viết Prompt hiệu quả cho học tập</h2>
+        <p>So sánh prompt cơ bản, prompt cải tiến và prompt nâng cao trong các tác vụ học tập thực tế.</p>
+        <a class="pdf-slot" href="luc-bai-3.docx" target="_blank">Minh chứng DOCX - Bài 3<span>Mở luc-bai-3.docx</span></a>
+      </aside>
+      <main class="content">
+        <div class="summary">
+          <div class="summary-item"><strong>Vấn đề</strong><span>Prompt ngắn như “Giải thích AI là gì” thường tạo câu trả lời chung chung.</span></div>
+          <div class="summary-item"><strong>Kỹ thuật</strong><span>Gán vai trò, nêu đối tượng, chia bước và quy định định dạng đầu ra.</span></div>
+          <div class="summary-item"><strong>Kết quả</strong><span>AI trả lời có cấu trúc hơn, phù hợp mục tiêu học tập và dễ dùng lại.</span></div>
+        </div>
+        <div class="three-col">
+          <div class="card"><h3>Tóm tắt tài liệu</h3><p>Chủ đề đột quỵ được chuyển từ prompt đơn giản sang yêu cầu tóm tắt theo nguyên nhân, hậu quả và phòng tránh.</p></div>
+          <div class="card"><h3>Giải thích khái niệm</h3><p>AI được giao vai trò giáo viên Tin học THCS để giải thích trí tuệ nhân tạo bằng ví dụ gần gũi.</p></div>
+          <div class="card"><h3>Tạo câu hỏi</h3><p>Prompt về tia X yêu cầu chia câu hỏi theo mức nhận biết, thông hiểu và vận dụng, có đáp án kèm giải thích.</p></div>
+        </div>
+        <div class="insight"><h3>Điểm hiểu sâu</h3><p>AI xử lý ngôn ngữ bằng cách dự đoán chuỗi token dựa trên bối cảnh đã nhận. Vì vậy, prompt càng rõ vai trò, nhiệm vụ, đối tượng đọc và định dạng mong muốn thì “không gian dự đoán” của AI càng được thu hẹp, giúp câu trả lời ít lan man hơn. Bài học quan trọng là người học phải thiết kế yêu cầu như một bản mô tả công việc, không chỉ đặt một câu hỏi ngắn.</p></div>
+      </main>
+    </div>
+    <div class="footer"><span>Trang Dự án</span><span>05</span></div>
+  </section>
+
+  <section class="page">
+    <div class="section-grid">
+      <aside class="side-note">
+        <div class="kicker">Bài 4</div>
+        <h2>Bài 4 - Chưa bổ sung minh chứng riêng</h2>
+        <p>Theo bộ file hiện có, bài 4 chưa được cung cấp; bài tiếp theo trong thứ tự tài liệu là Bài 5.</p>
+        <a class="pdf-slot" href="luc-bai-5.docx" target="_blank">Xem minh chứng kế tiếp - Bài 5<span>Mở luc-bai-5.docx</span></a>
+      </aside>
+      <main class="content">
+        <div class="summary">
+          <div class="summary-item"><strong>Tình trạng</strong><span>Chưa có file minh chứng Bài 4 trong nhóm tài liệu được gửi.</span></div>
+          <div class="summary-item"><strong>Cách xử lý</strong><span>Giữ trang riêng để cấu trúc portfolio vẫn đủ mạch bài học.</span></div>
+          <div class="summary-item"><strong>Liên kết</strong><span>Dẫn sang minh chứng Bài 5 theo đúng thứ tự file bạn cung cấp.</span></div>
+        </div>
+        <div class="timeline">
+          <div class="step"><strong>Kiểm tra dữ liệu</strong><span>Đối chiếu số lượng file với cấu trúc 7 bài trong portfolio.</span></div>
+          <div class="step"><strong>Phát hiện khoảng trống</strong><span>Xác định thiếu file ở vị trí Bài 4.</span></div>
+          <div class="step"><strong>Không tự bịa nội dung</strong><span>Chỉ ghi nhận tình trạng thực tế của minh chứng.</span></div>
+          <div class="step"><strong>Giữ tính minh bạch</strong><span>Để người xem biết vì sao Bài 5 xuất hiện ngay sau đó.</span></div>
+          <div class="step"><strong>Cập nhật sau</strong><span>Có thể thay bằng file Bài 4 nếu bạn bổ sung tài liệu.</span></div>
+        </div>
+        <div class="insight"><h3>Bài học quản lý portfolio</h3><p>Một portfolio tốt không nhất thiết phải che giấu khoảng trống; quan trọng là trình bày khoảng trống một cách rõ ràng, trung thực và có kế hoạch cập nhật. Đây cũng là tư duy quản lý hồ sơ số: dữ liệu nào có thì liên kết minh chứng, dữ liệu nào chưa có thì ghi trạng thái thay vì tạo thông tin không xác thực.</p></div>
+      </main>
+    </div>
+    <div class="footer"><span>Trang Dự án</span><span>06</span></div>
+  </section>
+
+  <section class="page">
+    <div class="section-grid">
+      <aside class="side-note">
+        <div class="kicker">Bài 5</div>
+        <h2>AI tạo sinh hỗ trợ sáng tạo nội dung</h2>
+        <p>Dự án thiết kế poster/infographic tuyên truyền “Tác hại của đột quỵ và cách phòng tránh”.</p>
+        <a class="pdf-slot" href="luc-bai-5.docx" target="_blank">Minh chứng DOCX - Bài 5<span>Mở luc-bai-5.docx</span></a>
+      </aside>
+      <main class="content">
+        <div class="summary">
+          <div class="summary-item"><strong>Sản phẩm</strong><span>Poster tuyên truyền nhận biết dấu hiệu FAST và phòng tránh đột quỵ.</span></div>
+          <div class="summary-item"><strong>Công cụ</strong><span>ChatGPT để viết nội dung, AI hình ảnh để minh họa, Canva AI để hoàn thiện bố cục.</span></div>
+          <div class="summary-item"><strong>Thông điệp</strong><span>“Nhận biết dấu hiệu FAST - Hành động nhanh để cứu người thân”.</span></div>
+        </div>
+        <div class="timeline">
+          <div class="step"><strong>Xác định vấn đề</strong><span>Đột quỵ là nguy cơ sức khỏe cộng đồng cần được truyền thông dễ hiểu.</span></div>
+          <div class="step"><strong>Viết nội dung</strong><span>Dùng ChatGPT để gợi ý khẩu hiệu và tóm tắt thông tin khoa học.</span></div>
+          <div class="step"><strong>Tạo hình ảnh</strong><span>Dùng AI tạo poster minh họa theo chủ đề tác hại và phòng tránh đột quỵ.</span></div>
+          <div class="step"><strong>Thiết kế</strong><span>Canva AI hỗ trợ bố cục, biểu tượng, màu sắc và độ cân bằng thị giác.</span></div>
+          <div class="step"><strong>Kiểm duyệt</strong><span>Người học kiểm tra lại tính chính xác, bản quyền và sự phù hợp của thông điệp.</span></div>
+        </div>
+        <div class="insight"><h3>Nguyên tắc sáng tạo</h3><p>Bài 5 thể hiện rõ mô hình cộng tác người - AI: AI giúp rút ngắn thời gian tìm ý tưởng và tạo bản nháp, nhưng người học vẫn chịu trách nhiệm với nội dung y tế. Sản phẩm truyền thông sức khỏe không thể chỉ “đẹp mắt”; nó phải đúng, dễ hiểu, không gây hoang mang và tôn trọng người tiếp nhận thông tin.</p></div>
+      </main>
+    </div>
+    <div class="footer"><span>Trang Dự án</span><span>07</span></div>
+  </section>
+
+  <section class="page">
+    <div class="section-grid">
+      <aside class="side-note">
+        <div class="kicker">Bài 6</div>
+        <h2>Sử dụng AI có trách nhiệm</h2>
+        <p>Nghiên cứu chính sách sử dụng AI trong học tập, từ đó xây dựng thái độ học thuật trung thực và có kiểm chứng.</p>
+        <a class="pdf-slot" href="luc-bai-6.docx" target="_blank">Minh chứng DOCX - Bài 6<span>Mở luc-bai-6.docx</span></a>
+      </aside>
+      <main class="content">
+        <div class="summary">
+          <div class="summary-item"><strong>Trọng tâm</strong><span>AI được dùng như công cụ hỗ trợ, không phải người làm thay bài tập.</span></div>
+          <div class="summary-item"><strong>Rủi ro</strong><span>Nộp nguyên văn nội dung AI, tin vào kết quả sai hoặc làm lộ dữ liệu nhạy cảm.</span></div>
+          <div class="summary-item"><strong>Giải pháp</strong><span>Ghi rõ việc dùng AI, kiểm tra nguồn và chịu trách nhiệm với sản phẩm cuối cùng.</span></div>
+        </div>
+        <div class="three-col">
+          <div class="card"><h3>Trung thực</h3><p>Không xem AI là tác giả thay thế; người học phải hiểu, chỉnh sửa và chịu trách nhiệm với bài nộp.</p></div>
+          <div class="card"><h3>Kiểm chứng</h3><p>Thông tin do AI tạo ra cần được đối chiếu với tài liệu học thuật, đặc biệt ở lĩnh vực sức khỏe.</p></div>
+          <div class="card"><h3>Bảo mật</h3><p>Không nhập dữ liệu bệnh nhân, thông tin riêng tư hoặc tài liệu nhạy cảm vào công cụ AI công cộng.</p></div>
+        </div>
+        <div class="insight"><h3>Bài học đạo đức</h3><p>Báo cáo cho thấy AI chỉ thực sự hữu ích khi đi cùng trách nhiệm học thuật. Trong ngành Kỹ thuật hình ảnh y học, trách nhiệm này còn cao hơn vì dữ liệu y tế gắn với quyền riêng tư, độ chính xác chẩn đoán và niềm tin của người bệnh. Vì vậy, dùng AI giỏi không chỉ là biết prompt, mà còn là biết giới hạn của AI.</p></div>
+      </main>
+    </div>
+    <div class="footer"><span>Trang Dự án</span><span>08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="section-grid">
+      <aside class="side-note">
+        <div class="kicker">Bài 7</div>
+        <h2>Quy trình khám bệnh từ xa ứng dụng AI</h2>
+        <p>Bài làm mô tả flowchart khám bệnh từ xa cho bệnh nhân tăng huyết áp và vai trò của AI ở từng bước.</p>
+        <a class="pdf-slot" href="luc-bai-7.docx" target="_blank">Minh chứng DOCX - Bài 7<span>Mở luc-bai-7.docx</span></a>
+      </aside>
+      <main class="content">
+        <div class="summary">
+          <div class="summary-item"><strong>Mục tiêu</strong><span>Thiết kế quy trình số hỗ trợ theo dõi bệnh nhân tăng huyết áp từ xa.</span></div>
+          <div class="summary-item"><strong>Vai trò AI</strong><span>Chatbot tiếp nhận, AI sàng lọc nguy cơ, phân tích dữ liệu và gửi cảnh báo sớm.</span></div>
+          <div class="summary-item"><strong>Giá trị</strong><span>Giảm chi phí đi lại, hỗ trợ vùng xa và giúp bác sĩ theo dõi liên tục hơn.</span></div>
+        </div>
+        <div class="three-col">
+          <div class="card"><h3>Tiếp nhận</h3><p>Chatbot AI hỗ trợ đăng ký khám, thu thập triệu chứng và tiền sử ban đầu của bệnh nhân.</p></div>
+          <div class="card"><h3>Phân tích</h3><p>Thiết bị thông minh gửi dữ liệu huyết áp; AI phát hiện bất thường và dự báo nguy cơ.</p></div>
+          <div class="card"><h3>Theo dõi</h3><p>AI nhắc uống thuốc, đo huyết áp, tái khám và gửi cảnh báo cho bệnh nhân/bác sĩ.</p></div>
+        </div>
+        <div class="insight"><h3>Liên hệ ngành học</h3><p>Bài 7 mở rộng tư duy từ “AI tạo nội dung” sang “AI vận hành quy trình y tế”. Với ngành Kỹ thuật hình ảnh y học, điều này rất quan trọng vì dữ liệu từ thiết bị, hồ sơ bệnh nhân và hệ thống cảnh báo đều cần được kết nối an toàn, dễ hiểu và có sự giám sát của nhân viên y tế. AI không thay bác sĩ, nhưng có thể giúp bác sĩ nhìn thấy tín hiệu bất thường sớm hơn.</p></div>
+      </main>
+    </div>
+    <div class="footer"><span>Trang Dự án</span><span>09</span></div>
+  </section>
+
+  <section class="page">
+    <div class="section-grid">
+      <aside class="side-note">
+        <div class="kicker">Tổng kết</div>
+        <h2>Reflection Essay</h2>
+        <p>Từ làm quen công cụ số đến tự tin hơn trong học tập với AI.</p>
+      </aside>
+      <main class="content">
+        <div class="summary">
+          <div class="summary-item"><strong>Trước đây</strong><span>Chưa có hệ thống rõ ràng khi dùng công cụ số.</span></div>
+          <div class="summary-item"><strong>Hiện tại</strong><span>Biết quản lý file, tìm nguồn, viết prompt, hợp tác và dùng AI có trách nhiệm.</span></div>
+          <div class="summary-item"><strong>Tương lai</strong><span>Ứng dụng kỹ năng số vào học tập hình ảnh y học.</span></div>
+        </div>
+        <div class="card"><h3>1. Trải nghiệm cá nhân</h3><p>Qua chuỗi bài tập, tôi nhận ra năng lực số được xây dựng từ những kỹ năng nhỏ nhưng bền vững: tổ chức dữ liệu, đánh giá nguồn, giao tiếp với AI và trình bày sản phẩm học tập.</p></div>
+        <div class="card"><h3>2. Thách thức và cách vượt qua</h3><p>Thách thức lớn nhất là thay đổi tư duy: không dùng công nghệ như lối tắt, mà dùng như công cụ hỗ trợ suy nghĩ. Tôi học cách kiểm chứng, chỉnh sửa và chịu trách nhiệm với kết quả.</p></div>
+        <div class="card"><h3>3. Tầm nhìn tương lai</h3><p>Đối với ngành <strong>Kỹ thuật hình ảnh y học</strong>, các kỹ năng này giúp tôi chuẩn bị tốt hơn cho việc học tài liệu chuyên ngành, xử lý dữ liệu hình ảnh và tiếp cận AI y tế một cách cẩn trọng.</p></div>
+        <div class="insight"><h3>Cam kết học tập trọn đời</h3><p>Tôi muốn tiếp tục rèn luyện tư duy số, khả năng đọc tài liệu học thuật, ý thức bảo mật dữ liệu và kỹ năng ứng dụng AI có trách nhiệm trong môi trường y tế.</p></div>
+      </main>
+    </div>
+    <div class="footer"><span>Trang Tổng kết</span><span>10</span></div>
+  </section>
+
+  <script>
+    const pages = Array.from(document.querySelectorAll(".page"));
+    const navButtons = Array.from(document.querySelectorAll(".nav button"));
+    const viewButtons = Array.from(document.querySelectorAll(".control button"));
+    const progress = document.getElementById("progress");
+    const animatedItems = Array.from(document.querySelectorAll(".card, .summary-item, .placeholder, .insight, .step, .skill, .tag, .pdf-slot, .med-visual"));
+
+    animatedItems.forEach((item, index) => {
+      item.classList.add("reveal");
+      item.style.transitionDelay = `${Math.min(index % 6, 5) * 45}ms`;
+    });
+
+    pages.forEach((page, index) => {
+      const actions = document.createElement("div");
+      actions.className = "page-actions";
+      const done = document.createElement("button");
+      done.type = "button";
+      done.className = "page-button";
+      done.textContent = "Đánh dấu hoàn thành";
+      done.addEventListener("click", () => {
+        done.classList.toggle("done");
+        done.textContent = done.classList.contains("done") ? "Đã hoàn thành" : "Đánh dấu hoàn thành";
+      });
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "page-button";
+      next.textContent = index === pages.length - 1 ? "Về trang bìa" : "Trang tiếp theo";
+      next.addEventListener("click", () => pages[index === pages.length - 1 ? 0 : index + 1].scrollIntoView({ behavior: "smooth", block: "start" }));
+      actions.append(done, next);
+      const target = page.querySelector(".content") || page;
+      if (!page.classList.contains("cover")) target.appendChild(actions);
+    });
+
+    navButtons.forEach((button) => {
+      button.addEventListener("click", () => pages[Number(button.dataset.target)]?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    });
+
+    viewButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        viewButtons.forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        document.body.classList.toggle("focus-mode", button.dataset.view === "focus");
+        if (button.dataset.view === "print") window.print();
+      });
+    });
+
+    const pageObserver = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      const index = pages.indexOf(visible.target);
+      pages.forEach((page) => page.classList.toggle("current", page === visible.target));
+      navButtons.forEach((button) => button.classList.toggle("active", Number(button.dataset.target) === index));
+      progress.style.width = `${((index + 1) / pages.length) * 100}%`;
+    }, { threshold: [.35, .6, .8] });
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: .18 });
+
+    pages.forEach((page) => pageObserver.observe(page));
+    animatedItems.forEach((item) => revealObserver.observe(item));
+  </script>
+</body>
+</html>
